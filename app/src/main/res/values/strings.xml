@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">Diezzel Power</string>
+    <string name="company_full_name">Diezzel Power Service LLC.</string>
+    <string name="company_tagline">We are the one who won\'t let you down</string>
+    <string name="company_hotline">(830) 350-2462</string>
+    <string name="company_hours">24HR ROAD SERVICE</string>
+    <string name="fee_notice">ALL CALLS ARE SUBJECT TO ROAD CALL AND MILEAGE FEE.</string>
+    <string name="nav_home">24HR Home</string>
+    <string name="nav_services">Services</string>
+    <string name="nav_request">Request</string>
+    <string name="nav_payments">Pay &amp; Info</string>
+    <string name="action_call_now">Call (830) 350-2462</string>
+    <string name="action_request_help">Request Roadside Help</string>
+    <string name="action_text_dispatch">Text Dispatch</string>
+    <string name="action_share_ticket">Share Ticket</string>
+    <string name="action_add_rig">Save Rig</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="cd_dps_skull_logo">Diezzel Power Service DPS skull main logo</string>
+    <string name="cd_dps_banner">Diezzel Power Service 24HR Road Service banner</string>
+</resources>

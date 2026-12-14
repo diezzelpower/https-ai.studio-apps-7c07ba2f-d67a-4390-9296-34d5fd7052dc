@@ -1,0 +1,6 @@
+{
+  "name": "Diezzel Power",
+  "description": "24HR Heavy-Duty Road Service request app for Diezzel Power Service LLC serving South Texas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

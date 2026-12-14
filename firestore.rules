@@ -1,0 +1,173 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all reads and writes unless explicitly matched below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.darkModeEnabled is bool &&
+             data.defaultDriverName is string && data.defaultDriverName.size() <= 80 &&
+             data.defaultDriverPhone is string && data.defaultDriverPhone.size() <= 30 &&
+             data.defaultCompanyName is string && data.defaultCompanyName.size() <= 100 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSavedRig(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.unitLabel is string && data.unitLabel.size() >= 1 && data.unitLabel.size() <= 60 &&
+             data.yearMakeModel is string && data.yearMakeModel.size() >= 1 && data.yearMakeModel.size() <= 100 &&
+             data.engineOrAxle is string && data.engineOrAxle.size() <= 60 &&
+             data.plateOrVin is string && data.plateOrVin.size() <= 40 &&
+             data.tireSize is string && data.tireSize.size() <= 30 &&
+             data.trailerInfo is string && data.trailerInfo.size() <= 80 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidServiceRequest(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.ticketCode is string && data.ticketCode.size() >= 1 && data.ticketCode.size() <= 30 &&
+             data.driverName is string && data.driverName.size() >= 1 && data.driverName.size() <= 80 &&
+             data.callbackPhone is string && data.callbackPhone.size() >= 1 && data.callbackPhone.size() <= 30 &&
+             data.companyName is string && data.companyName.size() <= 100 &&
+             data.vehicleSummary is string && data.vehicleSummary.size() >= 1 && data.vehicleSummary.size() <= 120 &&
+             data.unitOrPlate is string && data.unitOrPlate.size() <= 60 &&
+             data.trailerInfo is string && data.trailerInfo.size() <= 80 &&
+             data.selectedServicesCsv is string && data.selectedServicesCsv.size() >= 1 && data.selectedServicesCsv.size() <= 300 &&
+             data.coverageTown is string && data.coverageTown.size() >= 1 && data.coverageTown.size() <= 60 &&
+             data.highwayLocation is string && data.highwayLocation.size() >= 1 && data.highwayLocation.size() <= 160 &&
+             data.trailerLoaded is bool &&
+             data.emergencyStop is bool &&
+             data.preferredPayment is string && data.preferredPayment.size() >= 1 && data.preferredPayment.size() <= 40 &&
+             data.notes is string && data.notes.size() <= 500 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'darkModeEnabled', 'defaultDriverName',
+                         'defaultDriverPhone', 'defaultCompanyName', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'darkModeEnabled', 'defaultDriverName',
+                         'defaultDriverPhone', 'defaultCompanyName', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidUserProfile(incoming()) &&
+                       isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly(['darkModeEnabled', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'defaultDriverName', 'defaultDriverPhone', 'defaultCompanyName', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /saved_rigs/{rigId} {
+        allow get: if isOwner(userId) && isValidId(rigId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(rigId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'unitLabel', 'yearMakeModel', 'engineOrAxle',
+                           'plateOrVin', 'tireSize', 'trailerInfo', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'unitLabel', 'yearMakeModel', 'engineOrAxle',
+                           'plateOrVin', 'tireSize', 'trailerInfo', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSavedRig(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidSavedRig(incoming()) &&
+                         isOwner(userId) &&
+                         isValidId(rigId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'unitLabel', 'yearMakeModel', 'engineOrAxle',
+                           'plateOrVin', 'tireSize', 'trailerInfo', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(rigId);
+      }
+
+      match /service_requests/{requestId} {
+        allow get: if isOwner(userId) && isValidId(requestId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(requestId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'ticketCode', 'driverName', 'callbackPhone',
+                           'companyName', 'vehicleSummary', 'unitOrPlate', 'trailerInfo',
+                           'selectedServicesCsv', 'coverageTown', 'highwayLocation',
+                           'trailerLoaded', 'emergencyStop', 'preferredPayment',
+                           'notes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'ticketCode', 'driverName', 'callbackPhone',
+                           'companyName', 'vehicleSummary', 'unitOrPlate', 'trailerInfo',
+                           'selectedServicesCsv', 'coverageTown', 'highwayLocation',
+                           'trailerLoaded', 'emergencyStop', 'preferredPayment',
+                           'notes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidServiceRequest(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidServiceRequest(incoming()) &&
+                         isOwner(userId) &&
+                         isValidId(requestId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().ticketCode == existing().ticketCode &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'notes', 'preferredPayment', 'highwayLocation', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(requestId);
+      }
+    }
+  }
+}

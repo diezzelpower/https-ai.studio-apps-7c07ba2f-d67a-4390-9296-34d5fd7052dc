@@ -1,0 +1,222 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Driver preferences and default contact info scoped to an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the owner."
+        },
+        "darkModeEnabled": {
+          "type": "boolean",
+          "description": "Whether Dark Asphalt mode is active."
+        },
+        "defaultDriverName": {
+          "type": "string",
+          "description": "Default driver name pre-filled on new breakdown requests."
+        },
+        "defaultDriverPhone": {
+          "type": "string",
+          "description": "Default callback phone number pre-filled on new requests."
+        },
+        "defaultCompanyName": {
+          "type": "string",
+          "description": "Default carrier or fleet company name."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on each write."
+        }
+      },
+      "required": [
+        "userId",
+        "darkModeEnabled",
+        "defaultDriverName",
+        "defaultDriverPhone",
+        "defaultCompanyName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedRig": {
+      "title": "SavedRig",
+      "description": "Saved tractor/trailer rig profile for fast breakdown dispatch.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the owner."
+        },
+        "unitLabel": {
+          "type": "string",
+          "description": "Unit number or rig nickname."
+        },
+        "yearMakeModel": {
+          "type": "string",
+          "description": "Tractor year, make, and model."
+        },
+        "engineOrAxle": {
+          "type": "string",
+          "description": "Engine or axle spec."
+        },
+        "plateOrVin": {
+          "type": "string",
+          "description": "License plate or last 6 of VIN."
+        },
+        "tireSize": {
+          "type": "string",
+          "description": "Standard tire size."
+        },
+        "trailerInfo": {
+          "type": "string",
+          "description": "Trailer type or length."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on each write."
+        }
+      },
+      "required": [
+        "userId",
+        "unitLabel",
+        "yearMakeModel",
+        "engineOrAxle",
+        "plateOrVin",
+        "tireSize",
+        "trailerInfo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ServiceRequest": {
+      "title": "ServiceRequest",
+      "description": "24HR roadside breakdown ticket submitted by the driver.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the owner."
+        },
+        "ticketCode": {
+          "type": "string",
+          "description": "Human-readable ticket code (e.g., DPS-2401)."
+        },
+        "driverName": {
+          "type": "string",
+          "description": "Driver contact name."
+        },
+        "callbackPhone": {
+          "type": "string",
+          "description": "Driver callback phone number."
+        },
+        "companyName": {
+          "type": "string",
+          "description": "Carrier or fleet company name."
+        },
+        "vehicleSummary": {
+          "type": "string",
+          "description": "Tractor year/make/model."
+        },
+        "unitOrPlate": {
+          "type": "string",
+          "description": "Unit number or plate."
+        },
+        "trailerInfo": {
+          "type": "string",
+          "description": "Trailer info."
+        },
+        "selectedServicesCsv": {
+          "type": "string",
+          "description": "Comma-separated list of selected roadside services."
+        },
+        "coverageTown": {
+          "type": "string",
+          "description": "Nearest South Texas coverage town."
+        },
+        "highwayLocation": {
+          "type": "string",
+          "description": "Highway, mile marker, or cross street."
+        },
+        "trailerLoaded": {
+          "type": "boolean",
+          "description": "Whether the trailer is currently loaded."
+        },
+        "emergencyStop": {
+          "type": "boolean",
+          "description": "Whether the rig is shut down / stranded on shoulder."
+        },
+        "preferredPayment": {
+          "type": "string",
+          "description": "Preferred on-scene payment method."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional symptom or fault code notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on each write."
+        }
+      },
+      "required": [
+        "userId",
+        "ticketCode",
+        "driverName",
+        "callbackPhone",
+        "companyName",
+        "vehicleSummary",
+        "unitOrPlate",
+        "trailerInfo",
+        "selectedServicesCsv",
+        "coverageTown",
+        "highwayLocation",
+        "trailerLoaded",
+        "emergencyStop",
+        "preferredPayment",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Per-user driver preferences and contact defaults."
+    },
+    "/users/{userId}/saved_rigs/{rigId}": {
+      "schema": {
+        "$ref": "#/entities/SavedRig"
+      },
+      "description": "Saved tractor and trailer profiles belonging to a user."
+    },
+    "/users/{userId}/service_requests/{requestId}": {
+      "schema": {
+        "$ref": "#/entities/ServiceRequest"
+      },
+      "description": "24HR breakdown request tickets belonging to a user."
+    }
+  }
+}
